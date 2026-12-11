@@ -50,9 +50,16 @@ Replace `g1l8x45fsm9xml040gze094p04crh4hcxrk06yct` with the real deployer addres
 
 ## Checklist before recording
 
-- [ ] Realm deployed on Onyx and seeded with 3+ spots / 6+ items so the
+- [x] Realm deployed on Onyx and seeded with 3+ spots / 6+ items so the
       ranking table looks alive.
-- [ ] Two funded testnet accounts ready (creator + verifier).
-- [ ] Browser zoom ~110%, notifications off, wallet popups rehearsed.
-- [ ] Repo public, README links updated, video uploaded unlisted/public
-      and linked in SUBMISSION.md + the DoraHacks form.
+- [x] Two funded testnet accounts ready (creator + verifier).
+- [x] Video produced 11 Dec 2026: 1:49, 1920x1080 H.264 + AAC, English
+      narration + captions, live board data and real testnet actions
+      (AddSpot spot 4, AddItem item 10 tx
+      `fJSn8AVErE1ot6cL+zwlA0SVqJ5+SF+LB5ZnwN0uFX0=`, VerifyPrice tx
+      `yr7RT+fnEUhEMUFwo25xgtuALwytjSYHWvFUqoY7Qng=`, repeat verify
+      rejected, UpdatePrice to IDR 9,000 v2 tx
+      `J9Yuf1VkvpXfN+XImV0vJ9ThokIUsmJL7EsQQCZQVXQ=`).
+      Stats moved 3/9/4/1 -> 4/10/5/1.
+- [ ] Video uploaded unlisted/public and linked in SUBMISSION.md +
+      the DoraHacks form.

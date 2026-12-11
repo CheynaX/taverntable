@@ -1,8 +1,6 @@
 # DoraHacks submission draft — TavernTable
 
-> Draft for the Gnome Tavern Hackathon submission form. Replace every
-> `<placeholder>` with the real link before submitting. Do not submit
-> with placeholders.
+> Final links for the Gnome Tavern Hackathon submission form (11 Dec 2026).
 
 ## Project name
 
@@ -47,7 +45,7 @@ shipping monthly toward the retention checkpoints.
 
 - **GitHub repository (public):** https://github.com/CheynaX/taverntable
 - **Live testnet deployment (Onyx):** https://onyx.testnets.gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable
-- **Demo video:** recorded 11 Dec 2026 (1:49, 1080p, English narration + captions, real testnet actions) — `<placeholder: upload URL, added before submitting>`
+- **Demo video:** recorded 11 Dec 2026 (1:49, 1080p, English narration + captions, real testnet actions) — https://youtu.be/ZJ3i7YAybvU
 - **Realm path:** `gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable` (block 1784168, tx `ZPVhqIWqJZNmrlN7/tQoMoKP2GmNJfn5huuwQhTwR7U=`)
 
 ## What to try (for judges, 2 minutes)

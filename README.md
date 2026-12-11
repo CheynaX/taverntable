@@ -9,7 +9,7 @@ Built for the **Gnome Tavern Hackathon** (Gno.land × DoraHacks, Nov–Dec 2026)
   (realm `gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable`, deployed 11 Dec 2026 at block
   1784168, tx `ZPVhqIWqJZNmrlN7/tQoMoKP2GmNJfn5huuwQhTwR7U=`; seeded with
   4 demo spots, 10 menu items, 5 verifications, 1 stale report after the live demo-video actions)
-- **Demo video:** recorded 11 Dec 2026 (1:49, 1080p, English narration + captions) — upload link added before submission. Thumbnail: [docs/thumbnail.png](docs/thumbnail.png)
+- **Demo video:** recorded 11 Dec 2026 (1:49, 1080p, English narration + captions) — upload link added before submission. Thumbnail: docs/thumbnail.png
 - **License:** MIT
 
 ## The problem

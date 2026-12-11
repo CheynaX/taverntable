@@ -2,12 +2,12 @@
 
 Record the screen at 1080p. Speak in English (judges) or use on-screen
 captions. Every step below must be shown working live — no mockups.
-Replace `<deployer>` with the real deployer address once deployed.
+Replace `g1l8x45fsm9xml040gze094p04crh4hcxrk06yct` with the real deployer address once deployed.
 
 ## 0:00–0:15 — Hook
 
 - Show the live board home:
-  `https://onyx.testnets.gno.land/r/<deployer>/taverntable`
+  `https://onyx.testnets.gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable`
 - Say: "Local menu prices go stale and nobody knows who checked them.
   TavernTable is a community menu board that lives in one Gno realm —
   this page is rendered by the contract itself, no backend."

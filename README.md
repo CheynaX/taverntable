@@ -5,8 +5,10 @@ neighbours who verify them.**
 
 Built for the **Gnome Tavern Hackathon** (Gno.land × DoraHacks, Nov–Dec 2026).
 
-- **Live on Onyx testnet:** _placeholder — link added after deployment_
-  (`https://onyx.testnets.gno.land/r/<deployer>/taverntable`)
+- **Live on Onyx testnet:** [https://onyx.testnets.gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable](https://onyx.testnets.gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable)
+  (realm `gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable`, deployed 11 Dec 2026 at block
+  1784168, tx `ZPVhqIWqJZNmrlN7/tQoMoKP2GmNJfn5huuwQhTwR7U=`; seeded with
+  3 demo spots, 9 menu items, 4 verifications, 1 stale report)
 - **Demo video:** _placeholder — link added before submission_
 - **License:** MIT
 
@@ -108,11 +110,10 @@ gnodev .                 # local chain + gnoweb, accounts pre-funded
 # open the printed URL and browse to the taverntable realm
 ```
 
-> **Module path note:** `gnomod.toml` ships with the placeholder module
-> `gno.land/r/taverntable/taverntable` for local development. Permissionless
-> realm paths on a shared network live under the deployer's own address,
-> so before deploying, change it to
-> `gno.land/r/<g1-deployer-address>/taverntable`.
+> **Module path note:** `gnomod.toml` points at the deployed realm
+> `gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable`. Permissionless realm paths on a shared
+> network live under the deployer's own address, so to deploy your own
+> copy, change the namespace to your own `g1...` address.
 
 ## Deploy to the Onyx testnet
 
@@ -140,8 +141,8 @@ gnokey maketx addpkg \
 
 # 4. Seed the board and try the loop
 gnokey maketx call -pkgpath "gno.land/r/<g1-address>/taverntable" \
-  -func AddSpot -args '"Kedai Senja"' -args '"Kediri"' \
-  -args '"coffee"' -args '"best tubruk in town"' \
+  -func AddSpot -args 'Kedai Senja' -args Kediri \
+  -args coffee -args 'best tubruk in town' \
   -gas-fee 2000ugnot -gas-wanted 2000000 \
   -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 \
   taverntable-dev
@@ -209,7 +210,7 @@ ambitious, not promised:
 taverntable.gno       the realm (state, rules, scoring, Render)
 taverntable_test.gno  board tests (validation, ranking, render, escaping)
 vote_test.gno         voting tests (verify/stale rules, price updates)
-gnomod.toml           module path (placeholder namespace, see above)
+gnomod.toml           module path (deployed namespace, see above)
 README.md             this file
 SUBMISSION.md         DoraHacks submission draft
 docs/DEMO.md          2-minute demo video script

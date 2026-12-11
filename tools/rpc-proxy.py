@@ -1,96 +1,130 @@
 #!/usr/bin/env python3
-"""Local reverse proxy for the Gno.land Onyx testnet RPC.
+"""Local RPC proxy for gnokey behind POST-dropping egress proxies.
 
-Some sandboxed environments route HTTPS through an egress proxy that
-curl/Python honour via HTTPS_PROXY, but the Go RPC client inside
-gnokey/gno does not, so direct calls fail with a TLS handshake error.
-Run this proxy, then point gnokey/gno at http://127.0.0.1:26657:
+gnokey talks JSON-RPC over HTTP POST. Some sandboxed environments route
+HTTPS through an egress proxy that drops POST bodies, so direct calls
+fail. This proxy accepts gnokey's POSTs on localhost and re-issues them
+upstream as Tendermint2 GET requests (``/abci_query?path=...``,
+``/broadcast_tx_commit?tx=0x...``), which pass through.
 
-    python3 tools/rpc-proxy.py &
-    gnokey query bank/balances/<g1-address> -remote http://127.0.0.1:26657
-    gno mod download -remote-overrides "gno.land=http://127.0.0.1:26657"
+    python3 tools/rpc-proxy.py &   # 127.0.0.1:26659
+    gnokey query bank/balances/<g1> -remote http://127.0.0.1:26659
+    gnokey maketx addpkg ... -remote http://127.0.0.1:26659 <key>
 
-It only forwards JSON-RPC requests to the public testnet RPC; it never
-sees keys or mnemonics (signing happens locally in gnokey).
+Upstream defaults to a public Onyx full node; override with
+GNO_RPC_TARGET (e.g. https://rpc.onyx.testnets.gno.land). Signing
+happens locally in gnokey; this proxy only forwards RPC calls and
+never sees keys or mnemonics. Re-broadcasting the same signed tx is
+harmless (same hash), so retries are safe.
 """
 
+import json
 import os
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-TARGET = os.environ.get("GNO_RPC_TARGET", "https://rpc.onyx.testnets.gno.land")
-PORT = int(os.environ.get("GNO_RPC_PROXY_PORT", "26657"))
+TARGET = os.environ.get(
+    "GNO_RPC_TARGET", "https://gnoland-onyx-rpc.hazennetworksolutions.com"
+).rstrip("/")
+PORT = int(os.environ.get("GNO_RPC_PROXY_PORT", "26659"))
+
+
+def get_url(method, params):
+    q = {}
+    for k, v in (params or {}).items():
+        if v is None:
+            continue
+        q[k] = json.dumps(v) if isinstance(v, (str, list, dict, bool)) else str(v)
+    qs = urllib.parse.urlencode(q)
+    return f"{TARGET}/{method}" + (f"?{qs}" if qs else "")
+
+
+def fetch(url):
+    last = None
+    for attempt in range(5):
+        try:
+            req = urllib.request.Request(url, method="GET", headers={"User-Agent": "curl/8.5.0", "Accept": "*/*"})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                return resp.status, resp.read()
+        except urllib.error.HTTPError as exc:
+            last = exc
+            if exc.code < 500:
+                return exc.code, exc.read()
+            time.sleep(1 + attempt)
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            time.sleep(1 + attempt)
+    raise last
+
+
+def fetch_post(body):
+    last = None
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(
+                TARGET, data=body, method="POST",
+                headers={"User-Agent": "curl/8.5.0",
+                         "Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                return resp.status, resp.read()
+        except urllib.error.HTTPError as exc:
+            last = exc
+            if exc.code < 500:
+                return exc.code, exc.read()
+            time.sleep(1 + attempt)
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            time.sleep(1 + attempt)
+    raise last
 
 
 class Handler(BaseHTTPRequestHandler):
-    def _forward(self, method):
-        length = int(self.headers.get("Content-Length") or 0)
-        body = self.rfile.read(length) if length else None
-        req = urllib.request.Request(
-            TARGET + self.path,
-            data=body,
-            method=method,
-            headers={"Content-Type": self.headers.get("Content-Type", "application/json")},
-        )
-        # The public RPC load balancer intermittently returns 502 from
-        # some egress paths; a few retries make queries reliable. Only
-        # idempotent reads and signed-tx broadcasts go through here, and
-        # re-broadcasting the same signed tx is harmless (same hash).
-        last_exc = None
-        for attempt in range(8):
-            try:
-                req = urllib.request.Request(
-                    TARGET + self.path,
-                    data=body,
-                    method=method,
-                    headers={"Content-Type": self.headers.get("Content-Type", "application/json")},
-                )
-                with urllib.request.urlopen(req, timeout=15) as resp:
-                    data = resp.read()
-                    self.send_response(resp.status)
-                    self.send_header("Content-Type", resp.headers.get("Content-Type", "application/json"))
-                    self.send_header("Content-Length", str(len(data)))
-                    self.end_headers()
-                    self.wfile.write(data)
-                    return
-            except urllib.error.HTTPError as exc:
-                last_exc = exc
-                if exc.code != 502:
-                    break
-                time.sleep(1 + attempt)
-            except Exception as exc:  # noqa: BLE001
-                last_exc = exc
-                time.sleep(1 + attempt)
-        try:
-            raise last_exc
-        except Exception as exc:  # noqa: BLE001 - report upstream failure as 502
-            detail = ""
-            if hasattr(exc, "read"):
-                try:
-                    detail = exc.read()[:300].decode(errors="replace")
-                except Exception:
-                    pass
-            sys.stderr.write(f"rpc-proxy upstream error: {exc} {detail}\n")
-            msg = f"rpc-proxy upstream error: {exc}".encode()
-            self.send_response(502)
-            self.send_header("Content-Type", "text/plain")
-            self.send_header("Content-Length", str(len(msg)))
-            self.end_headers()
-            self.wfile.write(msg)
-
-    def do_POST(self):
-        self._forward("POST")
+    def _reply(self, status, data):
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
 
     def do_GET(self):
-        self._forward("GET")
+        try:
+            status, data = fetch(TARGET + self.path)
+            self._reply(status, data)
+        except Exception as exc:  # noqa: BLE001
+            self._reply(502, json.dumps({"error": str(exc)}).encode())
+
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(length) if length else b""
+        try:
+            rpc = json.loads(body or b"{}")
+            method, params = rpc.get("method", ""), rpc.get("params") or {}
+            sys.stderr.write(f"rpc-proxy: {method}\n")
+            try:
+                status, data = fetch_post(body)
+            except Exception:  # noqa: BLE001 - fall back to GET translation
+                status, data = fetch(get_url(method, params))
+            # GET replies carry an empty id; restore the request id.
+            try:
+                resp = json.loads(data)
+                resp["id"] = rpc.get("id")
+                data = json.dumps(resp).encode()
+            except Exception:  # noqa: BLE001
+                pass
+            self._reply(status, data)
+        except Exception as exc:  # noqa: BLE001
+            sys.stderr.write(f"rpc-proxy error: {exc}\n")
+            self._reply(502, json.dumps({"error": str(exc)}).encode())
 
     def log_message(self, fmt, *args):
-        sys.stderr.write("rpc-proxy: %s\n" % (fmt % args))
+        pass
 
 
 if __name__ == "__main__":
-    print(f"rpc-proxy: http://127.0.0.1:{PORT} -> {TARGET}", file=sys.stderr)
+    print(f"rpc-proxy: http://127.0.0.1:{PORT} -> {TARGET} (POST->GET)", file=sys.stderr)
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

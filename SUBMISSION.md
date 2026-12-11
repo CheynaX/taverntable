@@ -45,10 +45,10 @@ shipping monthly toward the retention checkpoints.
 
 ## Links
 
-- **GitHub repository (public):** `<placeholder: https://github.com/CheynaX/taverntable>`
-- **Live testnet deployment (Onyx):** `<placeholder: https://onyx.testnets.gno.land/r/<deployer>/taverntable>`
+- **GitHub repository (public):** https://github.com/CheynaX/taverntable
+- **Live testnet deployment (Onyx):** https://onyx.testnets.gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable
 - **Demo video:** `<placeholder: video URL>`
-- **Realm path:** `<placeholder: gno.land/r/<deployer>/taverntable>`
+- **Realm path:** `gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable` (block 1784168, tx `ZPVhqIWqJZNmrlN7/tQoMoKP2GmNJfn5huuwQhTwR7U=`)
 
 ## What to try (for judges, 2 minutes)
 

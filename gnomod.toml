@@ -1,0 +1,6 @@
+# Placeholder module path for local development.
+# Before deploying to the Onyx testnet, replace the namespace with the
+# deployer's own address: module = "gno.land/r/<g1-deployer-address>/taverntable"
+# (permissionless realm paths live under the deployer's address namespace).
+module = "gno.land/r/taverntable/taverntable"
+gno = "0.9"

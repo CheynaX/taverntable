@@ -1,0 +1,7 @@
+# Local toolchain / build artifacts
+bin/
+*.test
+# Keys and secrets — never commit
+*.key
+*.mnemonic
+.env

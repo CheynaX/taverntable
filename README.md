@@ -7,8 +7,8 @@ Built for the **Gnome Tavern Hackathon** (Gno.land × DoraHacks, Nov–Dec 2026)
 
 - **Live on Onyx testnet:** [https://onyx.testnets.gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable](https://onyx.testnets.gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable)
   (realm `gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable`, deployed 11 Dec 2026 at block
-  1784168, tx `ZPVhqIWqJZNmrlN7/tQoMoKP2GmNJfn5huuwQhTwR7U=`; seeded with
-  4 demo spots, 10 menu items, 5 verifications, 1 stale report after the live demo-video actions)
+  1784168, tx `ZPVhqIWqJZNmrlN7/tQoMoKP2GmNJfn5huuwQhTwR7U=`; seeded with demo spots in Kediri, Indonesia; as of 12 Dec 2026 the live board holds
+  6 spots, 16 menu items, 8 verifications, 2 stale reports, ranked by freshness score)
 - **Demo video:** recorded 11 Dec 2026 (1:49, 1080p, English narration + captions) — https://youtu.be/ZJ3i7YAybvU (unlisted)
 - **License:** MIT
 

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TavernTable — Community Menu Board on Gno.land</title>
+<meta name="description" content="A community menu board on Gno.land: add local food spots and menu prices, let neighbours verify them on chain, and rank spots by how fresh their prices are.">
+<style>
+  :root{
+    --board:#22392e; --board2:#1a2d24; --chalk:#f4efe2; --chalk-dim:#cfc8ae;
+    --accent:#e8b34b; --accent2:#d97b4f; --line:rgba(244,239,226,.28);
+    --card:rgba(255,255,255,.045);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,'Iowan Old Style','Times New Roman',serif;
+    background:radial-gradient(1200px 600px at 50% -10%,#2e4a3a,var(--board) 55%,var(--board2));
+    color:var(--chalk);line-height:1.55}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 64px}
+  header{text-align:center;padding:26px 10px 8px}
+  .mug{font-size:44px;line-height:1}
+  h1{font-size:clamp(38px,7vw,62px);margin:8px 0 4px;letter-spacing:.5px;
+     text-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .tag{color:var(--chalk-dim);font-style:italic;font-size:clamp(16px,2.6vw,20px);
+       max-width:720px;margin:0 auto}
+  .rule{border:0;border-top:2px dashed var(--line);margin:26px auto;max-width:760px}
+  .links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 4px}
+  .links a{color:var(--board2);background:var(--accent);text-decoration:none;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700;
+    padding:10px 16px;border-radius:999px;font-size:15px}
+  .links a.alt{background:transparent;color:var(--chalk);border:1.5px solid var(--line)}
+  .links a:hover{filter:brightness(1.08)}
+  h2{font-size:clamp(24px,4vw,32px);margin:38px 0 6px;color:var(--accent)}
+  h2 .sub{color:var(--chalk-dim);font-size:15px;font-style:italic;font-weight:normal}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:16px 0}
+  .stat{background:var(--card);border:1.5px dashed var(--line);border-radius:14px;
+    padding:16px 10px;text-align:center}
+  .stat b{display:block;font-size:36px;color:var(--accent);line-height:1.1}
+  .stat span{color:var(--chalk-dim);font-family:system-ui,sans-serif;font-size:13px;
+    text-transform:uppercase;letter-spacing:1px}
+  .status{font-family:system-ui,sans-serif;font-size:14px;color:var(--chalk-dim)}
+  .status .dot{display:inline-block;width:9px;height:9px;border-radius:50%;
+    background:#8bc34a;margin-right:6px;vertical-align:1px}
+  .status .dot.off{background:var(--accent2)}
+  .spots{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px}
+  .spot{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px}
+  .spot .rank{font-family:system-ui,sans-serif;font-weight:800;color:var(--accent2);
+    font-size:14px;letter-spacing:1px}
+  .spot h3{margin:4px 0 2px;font-size:22px}
+  .spot .meta{color:var(--chalk-dim);font-size:14px;font-style:italic}
+  .spot .score{float:right;text-align:center;background:rgba(232,179,75,.14);
+    border:1.5px dashed var(--accent);border-radius:12px;padding:6px 12px;margin-left:10px}
+  .spot .score b{display:block;font-size:24px;color:var(--accent);line-height:1.1}
+  .spot .score span{font-size:11px;font-family:system-ui,sans-serif;color:var(--chalk-dim);
+    text-transform:uppercase;letter-spacing:1px}
+  .spot ul{list-style:none;margin:14px 0 4px;padding:0;clear:both}
+  .spot li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;
+    border-bottom:1px dotted var(--line);font-size:16px}
+  .spot li:last-child{border-bottom:0}
+  .price{white-space:nowrap;color:var(--accent);font-weight:bold}
+  .votes{color:var(--chalk-dim);font-size:13px;font-family:system-ui,sans-serif;white-space:nowrap}
+  .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px}
+  .how div{background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:16px}
+  .how b{color:var(--accent)}
+  .how p{margin:6px 0 0;color:var(--chalk-dim);font-size:15px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;
+    background:rgba(0,0,0,.28);padding:1px 6px;border-radius:6px}
+  ol.judge{font-size:17px;padding-left:26px}
+  ol.judge li{margin:10px 0}
+  ol.judge a{color:var(--accent)}
+  footer{margin-top:48px;text-align:center;color:var(--chalk-dim);font-size:14px}
+  footer a{color:var(--accent)}
+  .formula{text-align:center;font-size:clamp(16px,3vw,21px);margin:14px 0;
+    color:var(--chalk)}
+  .formula b{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mug" aria-hidden="true">🍺</div>
+    <h1>TavernTable</h1>
+    <p class="tag">A community menu board on Gno.land: add local food spots and
+    menu prices, let neighbours verify them on chain, and rank spots by how
+    fresh their prices are. One realm, no backend, no custody — prices are
+    data, never money.</p>
+    <nav class="links">
+      <a href="https://onyx.testnets.gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable">Live realm on Onyx testnet</a>
+      <a class="alt" href="https://youtu.be/ZJ3i7YAybvU">Demo video (1:49)</a>
+      <a class="alt" href="https://github.com/CheynaX/taverntable">GitHub repo</a>
+      <a class="alt" href="https://dorahacks.io/build/54201">DoraHacks build</a>
+    </nav>
+  </header>
+
+  <hr class="rule">
+
+  <h2>The board, live <span class="sub">— read straight from the realm, no server of ours in between</span></h2>
+  <p class="status" id="status"><span class="dot"></span>Reading the realm via the public Onyx RPC…</p>
+  <div class="stats">
+    <div class="stat"><b id="st-spots">6</b><span>spots</span></div>
+    <div class="stat"><b id="st-items">16</b><span>menu items</span></div>
+    <div class="stat"><b id="st-ver">8</b><span>verifications</span></div>
+    <div class="stat"><b id="st-stale">2</b><span>stale reports</span></div>
+  </div>
+  <div class="spots" id="spots"></div>
+  <p class="formula">freshness = <b>10 × verifications</b> − <b>15 × stale reports</b> + decaying recency bonus</p>
+
+  <h2>How it works</h2>
+  <div class="how">
+    <div><b>1 · Add a spot</b><p><code>AddSpot</code> registers a local place — name, area, category, a note. Duplicate name+area is rejected.</p></div>
+    <div><b>2 · List the menu</b><p><code>AddItem</code> adds a dish with its price in whole currency units (IDR on this board).</p></div>
+    <div><b>3 · Neighbours verify</b><p><code>VerifyPrice</code> / <code>ReportStale</code> — one vote per address per price version, never on your own item.</p></div>
+    <div><b>4 · Prices earn trust again</b><p><code>UpdatePrice</code> (creator only) bumps the version and resets votes to zero, so a changed price must be re-verified.</p></div>
+  </div>
+  <p>The realm holds <b>no coins</b> and has <b>no admin keys</b> — there is
+  nothing to steal and nobody who can quietly edit history. Every action emits
+  an event for future indexers, and all user text is escaped through the
+  standard markdown sanitizer before rendering.</p>
+
+  <h2>Judge path <span class="sub">— two minutes, no wallet needed</span></h2>
+  <ol class="judge">
+    <li>Open the <a href="https://onyx.testnets.gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable">live realm</a> — the board above is the same data, served by the realm's own <code>Render</code> on gnoweb.</li>
+    <li>Open a spot page, e.g. <a href="https://onyx.testnets.gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable:spot/5">spot/5 (Soto Ayam Pagi)</a>, and check menu, votes and freshness per item. The Actions tab shows the call forms.</li>
+    <li>Watch the <a href="https://youtu.be/ZJ3i7YAybvU">demo video</a> — real testnet actions, including a repeat verification being rejected on chain.</li>
+    <li>Skim the <a href="https://github.com/CheynaX/taverntable">repo</a>: one 573-line realm, 15 tests (<code>gno test .</code>), evidence table with transaction hashes in the README.</li>
+  </ol>
+
+  <footer>
+    Built for the Gnome Tavern Hackathon (Gno.land × DoraHacks) ·
+    realm <code>gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable</code> ·
+    demo spots are clearly labelled “(Demo)” seed data from Kediri, Indonesia.
+  </footer>
+</div>
+
+<script>
+(function(){
+  var RPC = "https://rpc.onyx.testnets.gno.land/";
+  var PKG = "gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable";
+  // Verified snapshot, 13 Dec 2026 (used only if the live read fails).
+  var SNAPSHOT = [
+    {rank:1,name:"Soto Ayam Pagi (Demo)",area:"Kediri",score:51,items:[
+      ["Soto Ayam","IDR 12,000","✓1 ⚠0"],["Soto Ayam + Telur","IDR 15,000","✓1 ⚠0"],["Es Teh","IDR 4,000","✓1 ⚠0"]]},
+    {rank:2,name:"Kedai Kopi Senja (Demo)",area:"Kediri",score:41,items:[
+      ["Kopi Tubruk","IDR 8,000","✓1 ⚠0"],["Es Kopi Susu","IDR 12,000","✓1 ⚠0"],["Pisang Goreng","IDR 10,000","✓0 ⚠0"]]},
+    {rank:3,name:"Warung Nasi Campur (Demo)",area:"Kediri",score:31,items:[["Nasi Campur Ayam","IDR 15,000","✓1 ⚠0"],["Nasi Campur Telur","IDR 12,000","✓0 ⚠0"],["Es Teh","IDR 5,000","✓0 ⚠0"]]},
+    {rank:4,name:"Tavern Roti Bakar (Demo)",area:"Kediri",score:16,items:[["Roti Bakar Cokelat","IDR 13,000","✓1 ⚠0"],["Roti Bakar Keju","IDR 14,000","✓0 ⚠0"],["Susu Hangat","IDR 9,000","✓0 ⚠1"]]},
+    {rank:5,name:"Kedai Demo Video (Demo)",area:"Kediri",score:7,items:[["Kopi Tubruk Demo","IDR 9,000","✓0 ⚠0"]]},
+    {rank:6,name:"Bakso Sapi Malam (Demo)",area:"Kediri",score:6,items:[
+      ["Bakso Sapi","IDR 15,000","✓0 ⚠0"],["Bakso Urat Jumbo","IDR 22,000","✓0 ⚠0"],["Es Jeruk","IDR 6,000","✓0 ⚠1"]]}
+  ];
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function render(spots){
+    document.getElementById("spots").innerHTML = spots.map(function(s){
+      var lis = (s.items||[]).map(function(it){
+        return "<li><span>"+esc(it[0])+" <span class='votes'>"+esc(it[2]||"")+
+               "</span></span><span class='price'>"+esc(it[1])+"</span></li>";
+      }).join("");
+      return "<article class='spot'><div class='score'><b>"+esc(s.score)+
+        "</b><span>freshness</span></div><div class='rank'>#"+esc(s.rank)+
+        " ON THE BOARD</div><h3>"+esc(s.name)+"</h3><div class='meta'>"+
+        esc(s.area||"")+(s.category?" · "+esc(s.category):"")+"</div>"+
+        (lis?"<ul>"+lis+"</ul>":"")+"</article>";
+    }).join("");
+  }
+  function qeval(expr){
+    var data = btoa(PKG + "." + expr);
+    return fetch(RPC,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({jsonrpc:"2.0",id:1,method:"abci_query",
+        params:{path:"vm/qeval",data:data}})})
+      .then(function(r){return r.json();})
+      .then(function(j){
+        var d = j.result.response.ResponseBase.Data;
+        var raw = atob(d);                       // ("...text..." string)
+        var m = raw.match(/^\("([\s\S]*)" string\)$/);
+        if(!m) throw new Error("unexpected reply");
+        return JSON.parse('"'+m[1]+'"');         // unescape \n etc.
+      });
+  }
+  function parseTop(text){
+    return text.trim().split("\n").map(function(line){
+      var m = line.match(/^#(\d+) (.+) \(([^)]*)\) score=(-?\d+)/);
+      return m ? {rank:+m[1],name:m[2],area:m[3],score:+m[4],items:[]} : null;
+    }).filter(Boolean);
+  }
+  function parseSpot(text){
+    var items=[], category="";
+    text.split("\n").forEach(function(line){
+      var c = line.match(/Category: (.+)$/); if(c) category=c[1].trim();
+      var m = line.match(/^\s+#\d+ (.+) — ([A-Z]{3} [\d,]+) \((✓\d+ ⚠\d+)/);
+      if(m) items.push([m[1],m[2],m[3]]);
+    });
+    return {category:category,items:items};
+  }
+  var statusEl = document.getElementById("status");
+  qeval("Stats()").then(function(stats){
+    var m = stats.match(/spots=(\d+) items=(\d+) verifications=(\d+) staleReports=(\d+)/);
+    if(m){
+      document.getElementById("st-spots").textContent=m[1];
+      document.getElementById("st-items").textContent=m[2];
+      document.getElementById("st-ver").textContent=m[3];
+      document.getElementById("st-stale").textContent=m[4];
+    }
+    return qeval("TopSpots(12)");
+  }).then(function(top){
+    var spots = parseTop(top);
+    // Spot ids are creation order, not rank order: fetch every spot and
+    // attach each menu to the ranked entry with the same name.
+    var ids = spots.map(function(_,i){return i+1;});
+    return Promise.all(ids.map(function(id){
+      return qeval("SpotInfo("+id+")").catch(function(){return "";});
+    })).then(function(infos){
+      infos.forEach(function(info){
+        spots.forEach(function(s){
+          if(info && info.indexOf("Spot #")===0 && info.indexOf(s.name)!==-1){
+            var p = parseSpot(info); s.items=p.items; s.category=p.category;
+          }
+        });
+      });
+      return spots;
+    });
+  }).then(function(spots){
+    render(spots);
+    statusEl.innerHTML = "<span class='dot'></span>Live from the Onyx testnet realm, read just now in your browser.";
+  }).catch(function(){
+    render(SNAPSHOT);
+    statusEl.innerHTML = "<span class='dot off'></span>Live read unavailable right now — showing the verified board snapshot of 13 Dec 2026. The realm link above always has the current board.";
+  });
+})();
+</script>
+</body>
+</html>

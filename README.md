@@ -9,6 +9,7 @@ Built for the **Gnome Tavern Hackathon** (Gno.land × DoraHacks, Nov–Dec 2026)
   (realm `gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable`, deployed 11 Dec 2026 at block
   1784168, tx `ZPVhqIWqJZNmrlN7/tQoMoKP2GmNJfn5huuwQhTwR7U=`; seeded with demo spots in Kediri, Indonesia; as of 12 Dec 2026 the live board holds
   6 spots, 16 menu items, 8 verifications, 2 stale reports, ranked by freshness score)
+- **Judge path (2 minutes, no wallet):** [docs/index.html](docs/index.html) — a static page that reads the live board from the realm in your browser, with links to the realm, a spot page, the video and this repo. (GitHub Pages: https://cheynax.github.io/taverntable/ once enabled for the `docs/` folder.)
 - **Demo video:** recorded 11 Dec 2026 (1:49, 1080p, English narration + captions) — https://youtu.be/ZJ3i7YAybvU (unlisted)
 - **License:** MIT
 
@@ -166,12 +167,53 @@ pages at `.../taverntable:spot/<id>`.
 > public Onyx RPC (with retries for its intermittent 502s) and never
 > sees your keys.
 
+## Architecture
+
+```
+  visitor / judge ──► gnoweb Render (board home, spot/<id>) ──┐
+  static judge page ──► public Onyx RPC (vm/qeval, read-only) ├─► TavernTable realm
+  gnokey / Actions tab ──► signed calls (AddSpot, Verify…) ───┘   (state + rules
+                                                                    + events)
+  future map/mobile client ──► chain.Emit events (SpotAdded, PriceVerified, …)
+```
+
+One realm holds all state and enforces every rule; there is no backend
+to trust. Reads are free queries (`Stats`, `TopSpots`, `SpotInfo`,
+`Render`); writes are signed transactions whose caller identity the
+runtime validates.
+
+## On-chain evidence (Onyx testnet, chain `onyx-1`)
+
+| Action | Height | Tx hash |
+|--------|--------|---------|
+| Realm deployed | 1784168 | `ZPVhqIWqJZNmrlN7/tQoMoKP2GmNJfn5huuwQhTwR7U=` |
+| Demo: AddItem (item 10) | 1784275 | `fJSn8AVErE1ot6cL+zwlA0SVqJ5+SF+LB5ZnwN0uFX0=` |
+| Demo: VerifyPrice from opposing key | 1784276 | `yr7RT+fnEUhEMUFwo25xgtuALwytjSYHWvFUqoY7Qng=` |
+| Demo: UpdatePrice → v2, votes reset | 1784279 | `J9Yuf1VkvpXfN+XImV0vJ9ThokIUsmJL7EsQQCZQVXQ=` |
+| AddSpot Soto Ayam Pagi (Demo) | 1804851 | `p1aBnIIu3xeepDqHQJlDkGj/oPr5hL/fRpilJL6j7tU=` |
+| AddSpot Bakso Sapi Malam (Demo) | 1804856 | `5eMXJcx4W7XtTkM7i3NJzFGr1OOjaIqouuyqMfKGMgY=` |
+| VerifyPrice item 12 | 1804955 | `UfZuWAUi0x8MHASQAcB0KuAYdhhAhshJNTzAXVzFFhU=` |
+| ReportStale item 16 | 1804967 | `afJrRFIa7mMlU2ONoqd0KHD/qDp7S1vOK0YZIJyN3K0=` |
+
+Board state as of 13 Dec 2026, read back via `Stats()`:
+`spots=6 items=16 verifications=8 staleReports=2`. A repeat
+`VerifyPrice` from the same address is rejected on chain
+("already verified this price version") — shown in the demo video.
+Seed spots are clearly labelled "(Demo)"; no real business listings
+are claimed.
+
 ## Security & limitations
 
 - **No custody, no payments, no admin.** Nothing in the realm moves
   coins; there is no owner who can edit or delete entries.
 - **Caller identity** is `cur.Previous().Address()` inside crossing
   functions — the runtime-validated caller, not a parameter.
+- **Anti-self-vote:** an item's creator cannot verify or stale-report
+  their own price; verify and stale are mutually exclusive, one vote
+  per address per price version, and `UpdatePrice` resets both counts.
+- **Markdown injection:** every user-supplied string is escaped via
+  `sanitize.InlineText` / `sanitize.TableCell` before `Render`, with a
+  dedicated escaping test.
 - **Sybil resistance is economic, not absolute.** One vote per address
   per version stops casual double-voting; a determined actor can still
   fund many addresses. Stale reports (-15) outweigh verifications (+10)
@@ -214,6 +256,7 @@ gnomod.toml           module path (deployed namespace, see above)
 README.md             this file
 SUBMISSION.md         DoraHacks submission draft
 docs/DEMO.md          2-minute demo video script
+docs/index.html       static judge-path page (live board via RPC)
 tools/rpc-proxy.py    local RPC proxy for sandboxed networks (see below)
 LICENSE               MIT
 ```

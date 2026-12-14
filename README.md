@@ -7,9 +7,12 @@ Built for the **Gnome Tavern Hackathon** (Gno.land × DoraHacks, Nov–Dec 2026)
 
 - **Live on Onyx testnet:** [https://onyx.testnets.gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable](https://onyx.testnets.gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable)
   (realm `gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable`, deployed 11 Dec 2026 at block
-  1784168, tx `ZPVhqIWqJZNmrlN7/tQoMoKP2GmNJfn5huuwQhTwR7U=`; seeded with demo spots in Kediri, Indonesia; as of 12 Dec 2026 the live board holds
-  6 spots, 16 menu items, 8 verifications, 2 stale reports, ranked by freshness score)
-- **Judge path (2 minutes, no wallet):** [docs/index.html](docs/index.html) — a static page that reads the live board from the realm in your browser, with links to the realm, a spot page, the video and this repo. (GitHub Pages: https://cheynax.github.io/taverntable/ once enabled for the `docs/` folder.)
+  1784168, tx `ZPVhqIWqJZNmrlN7/tQoMoKP2GmNJfn5huuwQhTwR7U=`; seeded with demo spots across
+  Kediri, Surabaya, Malang, Yogyakarta and Semarang, Indonesia; as of 14 Dec 2026 the live board holds
+  **10 spots, 28 menu items, 16 verifications, 3 stale reports**, ranked by freshness score —
+  the board keeps growing daily, so the live realm and judge path always show current numbers)
+- **Judge path (2 minutes, no wallet):** https://cheynax.github.io/taverntable/ — a static page that reads the live board from the realm in your browser, with the demo video, links to the realm and this repo.
+- **Judging in 3 minutes?** Read [JUDGE.md](JUDGE.md) — links, on-chain evidence table, what the chain rejects, freshness formula, retention roadmap.
 - **Demo video:** recorded 11 Dec 2026 (1:49, 1080p, English narration + captions) — https://youtu.be/ZJ3i7YAybvU (unlisted)
 - **License:** MIT
 
@@ -194,11 +197,22 @@ runtime validates.
 | AddSpot Bakso Sapi Malam (Demo) | 1804856 | `5eMXJcx4W7XtTkM7i3NJzFGr1OOjaIqouuyqMfKGMgY=` |
 | VerifyPrice item 12 | 1804955 | `UfZuWAUi0x8MHASQAcB0KuAYdhhAhshJNTzAXVzFFhU=` |
 | ReportStale item 16 | 1804967 | `afJrRFIa7mMlU2ONoqd0KHD/qDp7S1vOK0YZIJyN3K0=` |
+| AddSpot Rawon Pagi Surabaya (Demo) | 1820316 | `3x2FGY6U0QNMuxucYp/n1d90FDEP+V31Ql5yPm2BOVk=` |
+| VerifyPrice item 17 | 1820331 | `331thBHbPBIeV+IFAFFSVCU5l8xvzFfUX1Q47QkQEmI=` |
+| AddSpot Bakso Malang Kota (Demo) | 1820785 | `btGYibml0JJA81wTQsk5gcBUttoka5ia2NZUeWk854M=` |
+| AddSpot Gudeg Pagi Yogyakarta (Demo) | 1836755 | `1/9vyRxR+4vU8b9HCujWa1IjMPc9GPJV26qxzBn5diQ=` |
+| VerifyPrice item 23 | 1836764 | `yv5xV/c7kh/lLD1KfdMFEp3Y+dPtHTE6Jg7CSX1UL+Q=` |
+| AddSpot Lumpia Semarang (Demo) | 1845031 | `RX2RKq3gGCTpd2jGBacGX2cAoHGnX/zqbC+m9FDR/9A=` |
+| VerifyPrice item 26 | 1845041 | `Y1u8hBT7FGnnFUh8dg7+/XEjUfibsYeHa5UI/SeWezo=` |
+| UpdatePrice item 25 → v2, votes reset | 1845047 | `Uafy5ZcJEftlNJvxSS2sEgPc8MAkPZ6dBhoLi0dnTmY=` |
 
-Board state as of 13 Dec 2026, read back via `Stats()`:
-`spots=6 items=16 verifications=8 staleReports=2`. A repeat
-`VerifyPrice` from the same address is rejected on chain
-("already verified this price version") — shown in the demo video.
+Board state as of 14 Dec 2026, read back via `Stats()` / realm Render:
+`spots=10 items=28 verifications=16 staleReports=3`, across five cities
+(Kediri, Surabaya, Malang, Yogyakarta, Semarang), still growing daily
+until judging. A repeat `VerifyPrice` from the same address is rejected
+on chain ("already verified this price version") — shown in the demo
+video; self-votes and verify+stale double-votes are likewise rejected
+by the realm (see [JUDGE.md](JUDGE.md)).
 Seed spots are clearly labelled "(Demo)"; no real business listings
 are claimed.
 
@@ -254,6 +268,7 @@ taverntable_test.gno  board tests (validation, ranking, render, escaping)
 vote_test.gno         voting tests (verify/stale rules, price updates)
 gnomod.toml           module path (deployed namespace, see above)
 README.md             this file
+JUDGE.md              3-minute judge guide (links, evidence, rules)
 SUBMISSION.md         DoraHacks submission draft
 docs/DEMO.md          2-minute demo video script
 docs/index.html       static judge-path page (live board via RPC)

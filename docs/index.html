@@ -72,6 +72,25 @@
   .formula{text-align:center;font-size:clamp(16px,3vw,21px);margin:14px 0;
     color:var(--chalk)}
   .formula b{color:var(--accent)}
+  .video{position:relative;max-width:820px;margin:16px auto;aspect-ratio:16/9;
+    border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:#000}
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+  .gallery a{display:block;background:var(--card);border:1.5px dashed var(--line);
+    border-radius:14px;padding:14px;color:var(--chalk);text-decoration:none}
+  .gallery a:hover{border-color:var(--accent)}
+  .gallery img{width:100%;height:auto;border-radius:10px;display:block;margin-bottom:10px}
+  .gallery b{color:var(--accent)} .gallery p{margin:4px 0 0;color:var(--chalk-dim);font-size:14px}
+  .calc{background:var(--card);border:1.5px dashed var(--line);border-radius:14px;
+    padding:16px;margin-top:14px;font-family:system-ui,sans-serif}
+  .calc label{display:block;margin:10px 0;color:var(--chalk-dim);font-size:15px}
+  .calc input[type=range]{width:100%;accent-color:var(--accent)}
+  .calc select{background:var(--board2);color:var(--chalk);border:1px solid var(--line);
+    border-radius:8px;padding:6px 8px;font-size:15px}
+  .calc .out{font-size:20px;text-align:center;margin-top:10px}
+  .calc .out b{color:var(--accent);font-size:30px}
+  @media (max-width:560px){.wrap{padding:18px 14px 48px}.spot{padding:14px}
+    .links a{padding:9px 13px;font-size:14px}.stat b{font-size:30px}}
 </style>
 </head>
 <body>
@@ -96,13 +115,49 @@
   <h2>The board, live <span class="sub">— read straight from the realm, no server of ours in between</span></h2>
   <p class="status" id="status"><span class="dot"></span>Reading the realm via the public Onyx RPC…</p>
   <div class="stats">
-    <div class="stat"><b id="st-spots">6</b><span>spots</span></div>
-    <div class="stat"><b id="st-items">16</b><span>menu items</span></div>
-    <div class="stat"><b id="st-ver">8</b><span>verifications</span></div>
-    <div class="stat"><b id="st-stale">2</b><span>stale reports</span></div>
+    <div class="stat"><b id="st-spots">10</b><span>spots</span></div>
+    <div class="stat"><b id="st-items">28</b><span>menu items</span></div>
+    <div class="stat"><b id="st-ver">16</b><span>verifications</span></div>
+    <div class="stat"><b id="st-stale">3</b><span>stale reports</span></div>
   </div>
   <div class="spots" id="spots"></div>
   <p class="formula">freshness = <b>10 × verifications</b> − <b>15 × stale reports</b> + decaying recency bonus</p>
+  <div class="calc" aria-label="Freshness calculator">
+    <b style="color:var(--accent)">Try the freshness formula</b>
+    <label>Verifications: <span id="c-ver-n">2</span>
+      <input type="range" id="c-ver" min="0" max="10" value="2"></label>
+    <label>Stale reports: <span id="c-stale-n">0</span>
+      <input type="range" id="c-stale" min="0" max="5" value="0"></label>
+    <label>Price version age:
+      <select id="c-age">
+        <option value="10" selected>fresh (&lt;10k blocks, +10)</option>
+        <option value="5">recent (&lt;50k blocks, +5)</option>
+        <option value="2">ageing (&lt;200k blocks, +2)</option>
+        <option value="0">old (no bonus)</option>
+      </select></label>
+    <div class="out">freshness = <b id="c-out">30</b></div>
+    <p style="color:var(--chalk-dim);font-size:14px;margin:6px 0 0">One stale report
+    (−15) cancels 1.5 verifications (+10 each) — a small honest minority can flag a
+    gamed price. Updating a price resets votes to zero, so it must earn trust again.</p>
+  </div>
+
+  <h2>Demo video <span class="sub">— 1:49, real testnet actions, repeat vote rejected on chain</span></h2>
+  <div class="video">
+    <iframe src="https://www.youtube-nocookie.com/embed/ZJ3i7YAybvU" title="TavernTable demo video"
+      loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
+      allowfullscreen></iframe>
+  </div>
+  <div class="gallery">
+    <a href="https://youtu.be/ZJ3i7YAybvU">
+      <img src="https://i.ytimg.com/vi/ZJ3i7YAybvU/hqdefault.jpg" alt="TavernTable demo video thumbnail" loading="lazy">
+      <b>▶ Demo video</b><p>AddSpot, AddItem, VerifyPrice, rejected double-vote, UpdatePrice — with tx hashes.</p></a>
+    <a href="https://onyx.testnets.gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable">
+      <b>🍺 Board home (realm Render)</b><p>The live board exactly as the realm serves it on gnoweb — ranked spots, scores, how-it-works.</p></a>
+    <a href="https://onyx.testnets.gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable:spot/5">
+      <b>🍲 Spot page: Soto Ayam Pagi</b><p>One spot's menu with per-item votes and freshness; Actions tab shows the call forms.</p></a>
+    <a href="https://github.com/CheynaX/taverntable/blob/main/JUDGE.md">
+      <b>⚖️ JUDGE.md</b><p>3-minute guide: evidence tx table, what the chain rejects, freshness formula, retention roadmap.</p></a>
+  </div>
 
   <h2>How it works</h2>
   <div class="how">
@@ -121,13 +176,13 @@
     <li>Open the <a href="https://onyx.testnets.gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable">live realm</a> — the board above is the same data, served by the realm's own <code>Render</code> on gnoweb.</li>
     <li>Open a spot page, e.g. <a href="https://onyx.testnets.gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable:spot/5">spot/5 (Soto Ayam Pagi)</a>, and check menu, votes and freshness per item. The Actions tab shows the call forms.</li>
     <li>Watch the <a href="https://youtu.be/ZJ3i7YAybvU">demo video</a> — real testnet actions, including a repeat verification being rejected on chain.</li>
-    <li>Skim the <a href="https://github.com/CheynaX/taverntable">repo</a>: one 573-line realm, 15 tests (<code>gno test .</code>), evidence table with transaction hashes in the README.</li>
+    <li>Skim the <a href="https://github.com/CheynaX/taverntable">repo</a>: one 573-line realm, 15 tests (<code>gno test .</code>), evidence table with transaction hashes in <a href="https://github.com/CheynaX/taverntable/blob/main/JUDGE.md">JUDGE.md</a> and the README.</li>
   </ol>
 
   <footer>
     Built for the Gnome Tavern Hackathon (Gno.land × DoraHacks) ·
     realm <code>gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable</code> ·
-    demo spots are clearly labelled “(Demo)” seed data from Kediri, Indonesia.
+    demo spots are clearly labelled “(Demo)” seed data from Kediri, Surabaya, Malang, Yogyakarta and Semarang, Indonesia.
   </footer>
 </div>
 
@@ -135,17 +190,28 @@
 (function(){
   var RPC = "https://rpc.onyx.testnets.gno.land/";
   var PKG = "gno.land/r/g1l8x45fsm9xml040gze094p04crh4hcxrk06yct/taverntable";
-  // Verified snapshot, 13 Dec 2026 (used only if the live read fails).
+  // Verified snapshot, 14 Dec 2026 (used only if the live read fails).
   var SNAPSHOT = [
-    {rank:1,name:"Soto Ayam Pagi (Demo)",area:"Kediri",score:51,items:[
-      ["Soto Ayam","IDR 12,000","✓1 ⚠0"],["Soto Ayam + Telur","IDR 15,000","✓1 ⚠0"],["Es Teh","IDR 4,000","✓1 ⚠0"]]},
-    {rank:2,name:"Kedai Kopi Senja (Demo)",area:"Kediri",score:41,items:[
+    {rank:1,name:"Lumpia Semarang (Demo)",area:"Semarang",category:"Lunch",score:56,items:[
+      ["Lumpia Semarang 2 Pcs","IDR 30,000","✓1 ⚠0"],["Tahu Gimbal","IDR 25,000","✓1 ⚠0"],["Wedang Tahu","IDR 10,000","✓0 ⚠0"]]},
+    {rank:2,name:"Soto Ayam Pagi (Demo)",area:"Kediri",category:"Breakfast",score:51,items:[
+      ["Soto Ayam","IDR 12,000","✓1 ⚠0"],["Soto Ayam + Telur","IDR 15,000","✓1 ⚠0"],["Es Teh","IDR 5,000","✓0 ⚠0"]]},
+    {rank:3,name:"Gudeg Pagi Yogyakarta (Demo)",area:"Yogyakarta",category:"Breakfast",score:46,items:[
+      ["Nasi Gudeg Komplit","IDR 20,000","✓1 ⚠0"],["Sate Telur Puyuh","IDR 5,000","✓1 ⚠0"],["Es Teh","IDR 5,000","✓0 ⚠0"]]},
+    {rank:4,name:"Rawon Pagi Surabaya (Demo)",area:"Surabaya",category:"Breakfast",score:41,items:[
+      ["Nasi Rawon Sapi","IDR 25,000","✓1 ⚠0"],["Telur Asin","IDR 7,000","✓1 ⚠0"],["Es Jeruk","IDR 9,000","✓0 ⚠0"]]},
+    {rank:5,name:"Kedai Kopi Senja (Demo)",area:"Kediri",category:"coffee",score:32,items:[
       ["Kopi Tubruk","IDR 8,000","✓1 ⚠0"],["Es Kopi Susu","IDR 12,000","✓1 ⚠0"],["Pisang Goreng","IDR 10,000","✓0 ⚠0"]]},
-    {rank:3,name:"Warung Nasi Campur (Demo)",area:"Kediri",score:31,items:[["Nasi Campur Ayam","IDR 15,000","✓1 ⚠0"],["Nasi Campur Telur","IDR 12,000","✓0 ⚠0"],["Es Teh","IDR 5,000","✓0 ⚠0"]]},
-    {rank:4,name:"Tavern Roti Bakar (Demo)",area:"Kediri",score:16,items:[["Roti Bakar Cokelat","IDR 13,000","✓1 ⚠0"],["Roti Bakar Keju","IDR 14,000","✓0 ⚠0"],["Susu Hangat","IDR 9,000","✓0 ⚠1"]]},
-    {rank:5,name:"Kedai Demo Video (Demo)",area:"Kediri",score:7,items:[["Kopi Tubruk Demo","IDR 9,000","✓0 ⚠0"]]},
-    {rank:6,name:"Bakso Sapi Malam (Demo)",area:"Kediri",score:6,items:[
-      ["Bakso Sapi","IDR 15,000","✓0 ⚠0"],["Bakso Urat Jumbo","IDR 22,000","✓0 ⚠0"],["Es Jeruk","IDR 6,000","✓0 ⚠1"]]}
+    {rank:6,name:"Bakso Malang Kota (Demo)",area:"Malang",category:"Lunch",score:26,items:[
+      ["Bakso Malang Komplit","IDR 20,000","✓1 ⚠0"],["Pangsit Goreng","IDR 5,000","✓1 ⚠0"],["Es Teh Manis","IDR 5,000","✓0 ⚠1"]]},
+    {rank:7,name:"Warung Nasi Campur (Demo)",area:"Kediri",category:"food",score:22,items:[
+      ["Nasi Campur Ayam","IDR 15,000","✓1 ⚠0"],["Nasi Campur Telur","IDR 12,000","✓0 ⚠0"],["Es Teh","IDR 5,000","✓0 ⚠0"]]},
+    {rank:8,name:"Bakso Sapi Malam (Demo)",area:"Kediri",category:"Dinner",score:21,items:[
+      ["Bakso Sapi","IDR 15,000","✓0 ⚠0"],["Bakso Urat Jumbo","IDR 22,000","✓0 ⚠0"],["Es Jeruk","IDR 7,000","✓0 ⚠0"]]},
+    {rank:9,name:"Tavern Roti Bakar (Demo)",area:"Kediri",category:"bakery",score:7,items:[
+      ["Roti Bakar Cokelat","IDR 13,000","✓1 ⚠0"],["Roti Bakar Keju","IDR 14,000","✓0 ⚠0"],["Susu Hangat","IDR 9,000","✓0 ⚠1"]]},
+    {rank:10,name:"Kedai Demo Video (Demo)",area:"Kediri",category:"coffee",score:4,items:[
+      ["Kopi Tubruk Demo","IDR 9,000","✓0 ⚠0"]]}
   ];
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -223,8 +289,21 @@
     statusEl.innerHTML = "<span class='dot'></span>Live from the Onyx testnet realm, read just now in your browser.";
   }).catch(function(){
     render(SNAPSHOT);
-    statusEl.innerHTML = "<span class='dot off'></span>Live read unavailable right now — showing the verified board snapshot of 13 Dec 2026. The realm link above always has the current board.";
+    statusEl.innerHTML = "<span class='dot off'></span>Live read unavailable right now — showing the verified board snapshot of 14 Dec 2026 (10 spots, 28 items, 16 verifications, 3 stale reports). The realm link above always has the current board.";
   });
+})();
+</script>
+<script>
+(function(){
+  var v=document.getElementById("c-ver"),s=document.getElementById("c-stale"),
+      a=document.getElementById("c-age");
+  function upd(){
+    document.getElementById("c-ver-n").textContent=v.value;
+    document.getElementById("c-stale-n").textContent=s.value;
+    document.getElementById("c-out").textContent=10*v.value-15*s.value+(+a.value);
+  }
+  [v,s,a].forEach(function(el){el.addEventListener("input",upd);});
+  upd();
 })();
 </script>
 </body>
